@@ -1,0 +1,5 @@
+gradio>=4.44,<6
+numpy
+sentence-transformers>=2.2
+transformers>=4.40
+torch

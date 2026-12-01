@@ -10,6 +10,13 @@ Implements a local, zero-cost onboarding policy assistant using:
   plus a lightweight lexical/TF fallback if sentence-transformers or Hub weights are unavailable
 - Optional conversational phrasing via Qwen2.5-0.5B-Instruct (or flan-t5-small) with grounded
   FAQ fallback so policy facts stay anchored to verified onboarding entries
+
+Credits for reused code (extended by Group 4 as described in our Source Code document):
+- Gradio Blocks/Chatbot/Examples usage: Gradio documentation, https://www.gradio.app/docs
+- SentenceTransformer loading and encode(): sentence-transformers documentation, https://sbert.net
+- transformers pipeline() for optional rewording: Hugging Face Transformers documentation,
+  https://huggingface.co/docs/transformers
+- Cosine similarity: standard formula, computed with NumPy when available
 """
 
 import math
@@ -94,12 +101,13 @@ POLICY_FAQ_ENTRIES = [
 ]
 
 EMBEDDING_MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
-GEN_MODEL_CANDIDATES = ["Qwen/Qwen2.5-0.5B-Instruct", "google/flan-t5-small"]
+GEN_MODEL_CANDIDATES = []  # turned off: Qwen changed policy meaning in testing
+# To turn rewording back on: ["Qwen/Qwen2.5-0.5B-Instruct", "google/flan-t5-small"]
 SIMILARITY_THRESHOLD = 0.25
 
 _embedder = None
 _faq_embeddings = None
-_retrieval_mode = "Lexical Fallback (sentence-transformers not loaded)"
+_retrieval_mode = "Not initialized"  # FIX: was "Lexical Fallback...", which stopped MiniLM from ever loading
 _generator = None
 _gen_mode = "Grounded Policy Retrieval Only (No Generator Loaded)"
 
@@ -271,15 +279,8 @@ def build_app():
             "Ask everyday onboarding questions about parking/arrival, dress code, time-off requests, "
             "or IT/HR support. Responses are grounded in verified onboarding policy entries with source citations."
         )
-def build_app():
-    with gr.Blocks(title="New Hire Helper Chatbot") as demo:
-        gr.Markdown("# New Hire Helper: Workplace Policy & Onboarding Chatbot")
-        gr.Markdown(
-            "Ask everyday onboarding questions about parking/arrival, dress code, time-off requests, "
-            "or IT/HR support. Responses are grounded in verified onboarding policy entries with source citations."
-        )
 
-        chatbot = gr.Chatbot(label="New Hire Helper Chat", height=360)
+        chatbot = gr.Chatbot(label="New Hire Helper Chat", height=360, type="messages")  # FIX: Gradio 4/5 default to "tuples"
         msg_box = gr.Textbox(
             label="Your Question",
             placeholder="Example: I'm in the parking lot. Where do I go? or Can I take Friday off?",

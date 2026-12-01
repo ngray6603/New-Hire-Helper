@@ -1,74 +1,82 @@
-New Hire Helper: Workplace Policy & Onboarding Chatbot
+# New Hire Helper: Onboarding Chatbot
 
-Course: Artificial Intelligence for Human-Computer Interactions (MSAI-631-B01)
+**Course:** Artificial Intelligence for Human-Computer Interactions (MSAI-631-B01), University of the Cumberlands
+**Group 4:** Jose Martinez, Nicole Gray, Robert Selders, Vishal Kumar Nelgi, Yoshitaa Gundala
 
-Institution: University of the Cumberlands
+## What it does
 
-Group 4 Members: Jose Martinez, Nicole Gray, Robert Selders, Vishal Kumar Nelgi, Yoshitaa Gundala
+New Hire Helper is a chatbot that answers common questions from new employees, such as where to park, what to wear, how to request time off, and who to contact for IT or HR help.
 
-What This Project Does
+- It answers **only** from a list of approved company policies, and it shows which handbook section each answer came from.
+- If it isn't confident, it **doesn't guess**. It tells the person to contact HR or IT instead.
+- It runs on your own computer, for free. No accounts or API keys are needed.
 
-New Hire Helper is a local onboarding FAQ chatbot built with Python and Gradio for Group 4's MSAI-631 project. New hires can ask common onboarding questions about first-day arrival and parking, dress code, time-off requests, IT or HR support contacts, and first-week expectations for remote or hybrid work. Each answer includes the policy section it came from, and if the chatbot isn't confident in a match, it points the user to HR or IT instead of guessing.
+## Files
 
-Main Features
+| File | What it is |
+| --- | --- |
+| `app.py` | The whole chatbot: the policy list, the matching logic, and the chat screen |
+| `requirements.txt` | The Python packages the app needs |
+| `README.MD` | This guide |
 
-Policy Lookup with Citations: Matches questions to a local list of verified onboarding FAQ entries and shows the source section for each answer.
+## How to run it
 
-Embeddings with a Simple Fallback: Uses sentence-transformers/all-MiniLM-L6-v2 and cosine similarity when available, or falls back to basic word overlap if embeddings or model files aren't available.
+You need **Python 3.8 or newer**. We tested with Python 3.8 and Gradio 4.44.1 on a Mac.
 
-Optional Rewording: Can optionally run answers through Qwen/Qwen2.5-0.5B-Instruct or google/flan-t5-small for smoother phrasing while sticking to the stored policy facts.
+**1. Open Terminal and go to the project folder.** If you use conda, turn on your environment first:
 
-Fallback to HR or IT: Tells users to check with Human Resources or the IT Service Desk when a question is out of scope or below the similarity threshold.
+```
+conda activate MSAI631_MBF
+cd path/to/New-Hire-Helper
+```
 
-Gradio Chat Interface: Includes a chat window, a few starter prompts, and a Clear Chat button.
+**2. Install the packages** (only needed the first time):
 
-Files in the Project
-
-.
-├── app.py            # Gradio app, search/fallback logic, and onboarding FAQ entries
-├── requirements.txt  # Python packages needed to run the app
-└── README.md         # Setup notes and project overview
-
-
-
-How to Run It Locally
-
-Open the project folder in PyCharm or another editor.
-
-Set up and activate a Python virtual environment (Python 3.10+ works well).
-
-Install the dependencies:
-
+```
 pip install -r requirements.txt
+```
 
+**3. Start the app:**
 
-
-Start the app:
-
+```
 python app.py
+```
 
+**4. Open http://127.0.0.1:7860 in your web browser.**
 
+The first question takes a little longer because the app downloads a small AI model (about 90 MB). After that, answers are fast. To stop the app, click in Terminal and press **Ctrl + C**.
 
-Open http://127.0.0.1:7860 in your browser.
+## How it works (in plain words)
 
-First Query Can Be Slow: The very first question may take a bit while models load or download. Follow-up questions are noticeably faster once cached, or you can skip the optional phrasing step in app.py if you want pure lookup speed right away.
+1. You type a question.
+2. An AI model called **MiniLM** turns your question into numbers that capture its meaning.
+3. The app compares it to each policy and gives each one a **score from 0 to 1**.
+4. If the best score is **0.25 or higher**, the bot shows that policy's approved answer and its source.
+5. If the score is lower, the bot sends you to HR or IT instead of guessing.
 
-Prompts to Try
+The app can also use a second AI model (Qwen) to reword answers, but this is **turned off**, because in our testing it changed the meaning of a policy.
 
-"I'm in the parking lot. Where do I go?"
+## Questions to try
 
-"Can I take Friday off?"
+| Question | What should happen |
+| --- | --- |
+| Can I take Friday off? | Time-off policy (POL-03), score about 0.41 |
+| I'm in the parking lot. Where do I go? | First-day arrival answer (POL-01), score 0.90 |
+| What is the CEO's salary? | Sent to HR or IT, score about 0.09 |
+| What is the dress code for on-site and hybrid workdays? | Dress code policy (POL-02) |
+| Who do I contact for laptop issues or HR questions? | IT and HR contacts (POL-04) |
+| What should remote new hires complete during their first week? | Remote onboarding (POL-05) |
 
-"What is the dress code for on-site and hybrid workdays?"
+Under each answer, a small line shows how it was found. It should say **"Semantic Embeddings,"** which means the AI model is working.
 
-"Who do I contact for laptop issues or HR questions?"
+## Troubleshooting
 
-"What should remote new hires complete during their first week?"
+- **The line under each answer says "Lexical Fallback."** The AI model didn't load, so the app is matching words instead of meaning. Check that `pip install -r requirements.txt` finished without errors.
+- **Error: "Data incompatible with tuples format."** Your Gradio version is too old. Run `pip install -r requirements.txt` to get Gradio 4.44 or newer.
+- **Error: "No matching distribution found for gradio."** Your Python version is too old for the newest Gradio. The current `requirements.txt` already handles this, so pull the latest version from GitHub.
+- **"ModuleNotFoundError."** You're probably not in the right environment. Run `conda activate MSAI631_MBF` and try again.
+- **"Port 7860 is in use."** The app is already running in another Terminal window. Stop it with Ctrl + C.
 
-"What is the company policy on pet insurance or 401k matching?" (good test for an out-of-scope question)
+## Changing the policies
 
-Team Notes
-
-Add your Group 4 GitHub repository link here once the repo is set up.
-
-Update README.md and requirements.txt as the team adds FAQ entries, adjusts thresholds, or writes up test results.
+The policies are in the `POLICY_FAQ_ENTRIES` list near the top of `app.py`. To add one, copy an existing entry and change its ID, topic, section, question, and answer. Restart the app to see the change.
